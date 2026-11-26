@@ -61,51 +61,33 @@ function layout(w, h, variant) {
 }
 
 function placePeople(g, r) {
-    const target = shuffle(range(g.roomCount), r)[0];
-
-    const targets = [
-        target,
-        ...shuffle(range(g.roomCount), r)
-    ];
-
-    const assignment = {};
-
-    function place(k) {
-        if (k === g.people.length) {
-            return true;
-        }
-
-        const person = g.people[k];
-
-        const cells = shuffle(
-            range(g.w * g.h).filter(i =>
-                g.rooms[i] === targets[k]
-            ),
-            r
-        );
-
-        for (const i of cells) {
-            const blocked = Object.values(assignment).some(j =>
-                conflict(g, i, j)
-            );
-
-            if (blocked) {
-                continue;
-            }
-
-            assignment[person.id] = i;
-
-            if (place(k + 1)) {
-                return true;
-            }
-
-            delete assignment[person.id];
-        }
-
-        return false;
+    if (g.w !== g.h || g.people.length !== g.w) {
+        return null;
     }
 
-    return place(0) ? assignment : null;
+    const columns = shuffle(range(g.w), r);
+
+    const positions = columns.map(
+        (column, row) => row * g.w + column
+    );
+
+    const shuffledPositions = shuffle(positions, r);
+    const assignment = {};
+
+    g.people.forEach((person, index) => {
+        assignment[person.id] = shuffledPositions[index];
+    });
+
+    const victimRoom = g.rooms[assignment[g.victim]];
+
+    const peopleInVictimRoom = Object.values(assignment)
+        .filter(i => g.rooms[i] === victimRoom);
+
+    if (peopleInVictimRoom.length !== 2) {
+        return null;
+    }
+
+    return assignment;
 }
 
 function placeObjects(g, assignment, r) {
@@ -342,7 +324,7 @@ export function generate(w, h, seed = Date.now()) {
         };
 
         const names = shuffle(CONFIG.names, r)
-            .slice(0, roomCount + 1);
+            .slice(0, w);
 
         g.people = names.map(name => ({
             id: name[0],

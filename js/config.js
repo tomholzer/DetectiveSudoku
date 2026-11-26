@@ -1,9 +1,8 @@
 export const CONFIG = {
     sizes: [
         [6, 6],
-        [9, 6],
-        [6, 9],
-        [9, 9]
+        [9, 9],
+        [12, 12]
     ],
 
     maxVisible: 4,
