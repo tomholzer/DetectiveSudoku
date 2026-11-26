@@ -3,6 +3,10 @@ import { matches } from '../rules/registry.js';
 import { available, conflict } from '../rules/spatial.js';
 
 export function poolFor(g, p, a) {
+    if (p.id === g.victim) {
+        return [];
+    }
+
     const pool = [];
     const i = a[p.id];
     const cells = available(g);

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CONFIG } from '../js/config.js';
 
 import {
     generate,
@@ -21,17 +22,18 @@ const FORBIDDEN_RULES = [
     'west'
 ];
 
-const SIZES = [
-    [6, 6],
-    [9, 6],
-    [6, 9],
-    [9, 9]
-];
-
-for (const [w, h] of SIZES) {
+for (const [w, h] of CONFIG.sizes) {
     test(`Quality ${w}x${h}`, () => {
         for (const seed of [101, 102]) {
             const g = generate(w, h, seed);
+
+            assert.equal(g.people.length, w);
+
+            const victim = g.people.find(
+                person => person.id === g.victim
+            );
+
+            assert.equal(victim.clues.length, 0);
 
             assert.ok(valid(g, g.solution, true));
 

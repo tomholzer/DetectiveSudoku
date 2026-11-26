@@ -95,8 +95,8 @@ export const CONFIG = {
         }
     },
 
-    storage: 'detective-v3',
-    version: '0.2.2'
+    storage: 'detective-v4',
+    version: '0.3.0'
 };
 
 export const MODES = {

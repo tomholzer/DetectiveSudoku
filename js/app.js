@@ -6,6 +6,8 @@ import { showHelp } from './help.js?v=0.2.3';
 
 const $ = id => document.getElementById(id);
 
+$('version').textContent = `v${CONFIG.version}`;
+
 let g;
 let s;
 let active;
@@ -307,9 +309,9 @@ function render() {
         <h2>Case clues</h2>
 
         <p>
-            At most one person per row and column.
-            Each room has one person, except the victim’s
-            room, which has two.
+            Exactly one person per row and column.
+            Rooms may contain any number of people.
+            The victim shares a room only with the murderer.
             Next to means sharing an edge in the same room.
             North is up.
         </p>
@@ -516,7 +518,20 @@ $('help').onclick = showHelp;
 
 $('new').onclick = start;
 
-$('size').onchange = start;
+const sizeSelect = $('size');
+
+sizeSelect.replaceChildren();
+
+for (const [width, height] of CONFIG.sizes) {
+    const option = document.createElement('option');
+
+    option.value = `${width}×${height}`;
+    option.textContent = option.value;
+
+    sizeSelect.append(option);
+}
+
+sizeSelect.onchange = start;
 
 try {
     const old = JSON.parse(
