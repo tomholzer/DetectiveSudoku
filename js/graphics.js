@@ -53,18 +53,44 @@ export function objectArt(o, g) {
                        Q30 42 13 36Z"
                     fill="#f5e5c9"
                 />
-
             </g>
         `,
 
         table: `
-            <rect x="8" y="8"
-                  width="44" height="44"
-                  rx="4" fill="#b58e65"/>
+            <ellipse
+                cx="30" cy="53" rx="23" ry="3"
+                fill="#796b58" opacity=".15"
+                stroke="none"
+            />
 
-            <rect x="13" y="13"
-                  width="34" height="34"
-                  fill="#d8b68c"/>
+            <g stroke="#796b58"
+               stroke-width="1.5"
+               stroke-linejoin="round">
+
+                <rect x="10" y="39"
+                      width="5" height="15"
+                      rx="1" fill="#9c8060"/>
+
+                <rect x="45" y="39"
+                      width="5" height="15"
+                      rx="1" fill="#9c8060"/>
+
+                <rect x="19" y="39"
+                      width="4" height="12"
+                      fill="#b09373"/>
+
+                <rect x="37" y="39"
+                      width="4" height="12"
+                      fill="#b09373"/>
+
+                <rect x="6" y="5"
+                      width="48" height="42"
+                      rx="3" fill="#b58e65"/>
+
+                <rect x="6" y="5"
+                      width="48" height="36"
+                      rx="3" fill="#d8b68c"/>
+            </g>
         `,
 
         plant: `
@@ -93,6 +119,96 @@ export function objectArt(o, g) {
             <rect x="40" y="11"
                   width="71" height="38"
                   rx="3" fill="#c58f80"/>
+        `,
+
+        box: `
+            <ellipse
+                cx="30" cy="53" rx="23" ry="3"
+                fill="#796b58" opacity=".15"
+                stroke="none"
+            />
+
+            <g stroke="#796b58"
+               stroke-width="1.5"
+               stroke-linejoin="round">
+
+                <rect x="9" y="8"
+                      width="42" height="45"
+                      rx="2" fill="#b99b6c"/>
+
+                <rect x="9" y="8"
+                      width="42" height="32"
+                      rx="2" fill="#dcc18c"/>
+
+                <path
+                    d="M27 8H34V40H27Z"
+                    fill="#c6a571"
+                />
+
+                <path
+                    d="M9 40H51M30 40V53"
+                    fill="none"
+                />
+
+                <path
+                    d="M13 44H21V49H13Z"
+                    fill="#e7d6b1"
+                    stroke="none"
+                />
+            </g>
+        `,
+
+        bookshelf: `
+            <ellipse
+                cx="30" cy="55" rx="23" ry="3"
+                fill="#796b58" opacity=".15"
+                stroke="none"
+            />
+
+            <g stroke="#796b58"
+               stroke-width="1.4"
+               stroke-linejoin="round">
+
+                <rect x="7" y="4"
+                      width="46" height="50"
+                      rx="2" fill="#b59b77"/>
+
+                <rect x="11" y="13"
+                      width="38" height="37"
+                      fill="#998366"/>
+
+                ${[15, 28, 41].map(shelfY => `
+                    ${[13, 19, 25, 32, 39].map((bookX, index) => `
+                        <rect
+                            x="${bookX}"
+                            y="${shelfY + index % 2}"
+                            width="${index % 2 === 0 ? 5 : 6}"
+                            height="${9 - index % 2}"
+                            rx=".5"
+                            fill="${[
+                                '#e9dfbc',
+                                '#c3cdb3',
+                                '#cbb4b1',
+                                '#ddd1aa',
+                                '#b8c6c8'
+                            ][index]}"
+                            stroke-width=".7"
+                        />
+                    `).join('')}
+
+                    <rect
+                        x="10"
+                        y="${shelfY + 9}"
+                        width="40"
+                        height="3"
+                        fill="#d5bda0"
+                    />
+                `).join('')}
+
+                <rect x="6" y="4"
+                      width="48" height="8"
+                      rx="2" fill="#d5bda0"/>
+            </g>
         `
     }[o.type];
 
