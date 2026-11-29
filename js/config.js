@@ -1,3 +1,5 @@
+import { HOUSE } from './themes/house.js';
+
 export const CONFIG = {
     sizes: [
         [6, 6],
@@ -13,9 +15,11 @@ export const CONFIG = {
         '#ddd0df',
         '#cbded8',
         '#e8cda3',
-        '#d4dfc2'
+        '#d4dfc2',
+        '#d5c6b7',
+        '#c1d4e5',
+        '#e5c4c0'
     ],
-
     names: [
         'Alexander',
         'Beth',
@@ -37,13 +41,7 @@ export const CONFIG = {
         'Verne'
     ],
 
-    roomNames: [
-        'Living room',
-        'Bedroom',
-        'Study',
-        'Kitchen',
-        'Dining room'
-    ],
+    roomNames: HOUSE.rooms.map(room => room.name),
 
     objects: {
         chair: {
@@ -95,8 +93,8 @@ export const CONFIG = {
         }
     },
 
-    storage: 'detective-v4',
-    version: '0.3.0'
+    storage: 'detective-v5',
+    version: '0.4.0'
 };
 
 export const MODES = {

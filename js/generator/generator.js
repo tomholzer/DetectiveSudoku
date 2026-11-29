@@ -1,18 +1,21 @@
 import { CONFIG, MODES } from '../config.js';
 
 import {
-    range,
     rng,
     shuffle,
-    row,
-    conflict,
-    available
+    available,
+    valid
 } from '../rules/spatial.js';
 
 import { matches } from '../rules/registry.js';
 import { poolFor } from './clues.js';
 import { solve } from '../solver/logical.js';
 import { countSolutions } from '../solver/exhaustive.js';
+
+import { createLayout } from './layout.js';
+import { furnish } from './furniture.js';
+import { placePeople } from './placement.js';
+import { decorate } from './decoration.js';
 
 const EDGE_RULES = [
     'leftEdge',
@@ -39,94 +42,6 @@ const OBJECT_RULES = [
     'besideOr',
     'besideNot'
 ];
-
-function layout(w, h, variant) {
-    return range(w * h).map(i => {
-        const x = i % w;
-        const y = Math.floor(i / w);
-
-        const split = Math.floor(h / 2) +
-            (variant % 2 && x >= Math.floor(w / 2) ? 1 : 0);
-
-        if (y < split) {
-            return x < Math.floor(w / 2) ? 0 : 1;
-        }
-
-        if (w === 9 && h === 9) {
-            return 2 + Math.min(2, Math.floor(x / 3));
-        }
-
-        return x < Math.floor(w / 2) ? 2 : 3;
-    });
-}
-
-function placePeople(g, r) {
-    if (g.w !== g.h || g.people.length !== g.w) {
-        return null;
-    }
-
-    const columns = shuffle(range(g.w), r);
-
-    const positions = columns.map(
-        (column, row) => row * g.w + column
-    );
-
-    const shuffledPositions = shuffle(positions, r);
-    const assignment = {};
-
-    g.people.forEach((person, index) => {
-        assignment[person.id] = shuffledPositions[index];
-    });
-
-    const victimRoom = g.rooms[assignment[g.victim]];
-
-    const peopleInVictimRoom = Object.values(assignment)
-        .filter(i => g.rooms[i] === victimRoom);
-
-    if (peopleInVictimRoom.length !== 2) {
-        return null;
-    }
-
-    return assignment;
-}
-
-function placeObjects(g, assignment, r) {
-    const used = new Set();
-    const occupied = new Set(Object.values(assignment));
-
-    const maxObjects = Math.floor(g.w * g.h / 5);
-    const types = Object.keys(CONFIG.objects);
-
-    for (const i of shuffle(range(g.w * g.h), r)) {
-        if (g.objects.length >= maxObjects) {
-            break;
-        }
-
-        const type = shuffle(types, r)[0];
-        const definition = CONFIG.objects[type];
-
-        const cells = range(definition.w).map(x => i + x);
-
-        const invalid = cells.some(j =>
-            j >= g.w * g.h ||
-            row(g, j) !== row(g, i) ||
-            g.rooms[j] !== g.rooms[i] ||
-            used.has(j) ||
-            (!definition.open && occupied.has(j))
-        );
-
-        if (invalid) {
-            continue;
-        }
-
-        cells.forEach(j => used.add(j));
-
-        g.objects.push({
-            type,
-            cells
-        });
-    }
-}
 
 function edgeAllowed(g, person, clue) {
     if (!EDGE_RULES.includes(clue.type)) {
@@ -308,8 +223,21 @@ function passesQuality(g) {
 export function generate(w, h, seed = Date.now()) {
     const r = rng(seed);
 
-    for (let attempt = 0; attempt < CONFIG.attempts; attempt++) {
-        const rooms = layout(w, h, attempt);
+    if (w !== h || w > CONFIG.names.length) {
+        throw new Error('Unsupported board size.');
+    }
+
+    for (
+        let attempt = 0;
+        attempt < CONFIG.attempts;
+        attempt++
+    ) {
+        const rooms = createLayout(w, h, r);
+
+        if (!rooms) {
+            continue;
+        }
+
         const roomCount = Math.max(...rooms) + 1;
 
         const g = {
@@ -334,13 +262,21 @@ export function generate(w, h, seed = Date.now()) {
 
         g.victim = g.people[0].id;
 
+        if (!furnish(g, r)) {
+            continue;
+        }
+
         const assignment = placePeople(g, r);
 
         if (!assignment) {
             continue;
         }
 
-        placeObjects(g, assignment, r);
+        decorate(g, assignment, r);
+
+        if (!valid(g, assignment, true)) {
+            continue;
+        }
 
         if (!selectClues(g, assignment, r)) {
             continue;
