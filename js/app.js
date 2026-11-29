@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { range, available, conflict, solve } from './core.js';
 import { fresh, candidates, snapshot, undo, confirm } from './player.js';
 import { objectArt } from './graphics.js';
-import { showHelp } from './help.js?v=0.2.3';
+import { showHelp } from './help.js?v=0.4.1';
 
 const $ = id => document.getElementById(id);
 
