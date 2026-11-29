@@ -18,3 +18,9 @@ git push
 
 cd "D:\Texty\PythonVScodium\DetectiveSudoku"
 py -m http.server 8080
+
+
+cd "D:\Texty\PythonVScodium\DetectiveSudoku"
+git add .
+git commit -m "Update DetectiveSudoku"
+git push

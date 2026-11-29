@@ -117,23 +117,6 @@ function render() {
         `;
     }
 
-    for (let r = 0; r < g.roomCount; r++) {
-        const i = g.rooms.indexOf(r);
-
-        svg += `
-            <text
-                x="${i % g.w * 60 + 4}"
-                y="${Math.floor(i / g.w) * 60 + 10}"
-                font-size="9"
-                fill="#514b40"
-                pointer-events="none">
-
-                ${CONFIG.roomNames[r]}
-
-            </text>
-        `;
-    }
-
     svg += g.objects
         .map(o => objectArt(o, g))
         .join('');
@@ -278,11 +261,45 @@ function render() {
             stroke-width="3"
             pointer-events="none"
         />
-        </svg>
     `;
 
-    $('board').innerHTML = svg;
+    for (let r = 0; r < g.roomCount; r++) {
+        const i = g.rooms.indexOf(r);
+        const name = CONFIG.roomNames[r];
 
+        const x = i % g.w * 60 + 4;
+        const y = Math.floor(i / g.w) * 60 + 10;
+
+        const labelWidth = name.length * 5.2 + 8;
+
+        svg += `
+            <g pointer-events="none">
+                <rect
+                    x="${x - 3}"
+                    y="${y - 9}"
+                    width="${labelWidth}"
+                    height="13"
+                    rx="3"
+                    fill="#faf6e9"
+                    stroke="#a99b80"
+                    stroke-width=".5"
+                />
+
+                <text
+                    x="${x}"
+                    y="${y}"
+                    font-size="9"
+                    font-weight="bold"
+                    fill="#514b40">
+                    ${name}
+                </text>
+            </g>
+        `;
+    }
+
+    svg += '</svg>';
+
+    $('board').innerHTML = svg;
     $('people').replaceChildren();
 
     for (const p of g.people) {
