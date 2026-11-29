@@ -333,25 +333,49 @@ function render() {
             North is up.
         </p>
 
-        ${g.people.map(p => `
-            <p>
-                <b>
-                    ${p.name}${p.id === g.victim
-                        ? ' — Victim'
+        ${g.people.map(p => {
+            const isPlaced = p.id in s.placed;
+
+            const hasNotes =
+                candidates(g, s, p.id).length > 0;
+
+            const className = isPlaced
+                ? 'clue-confirmed'
+                : hasNotes
+                    ? 'clue-marked'
+                    : '';
+
+            const marker = !isPlaced && hasNotes
+                ? ' *'
+                : '';
+
+            return `
+                <p class="${className}">
+                    <b>
+                        ${p.name}${p.id === g.victim
+                            ? ' — Victim'
+                            : ''}${marker}
+                    </b>
+
+                    <br>
+
+                    ${p.id === g.victim
+                        ? 'Alone with the murderer.<br>'
                         : ''}
-                </b>
 
-                <br>
-
-                ${p.id === g.victim
-                    ? 'Alone with the murderer.<br>'
-                    : ''}
-
-                ${p.clues.map(c => c.text).join('<br>')}
-            </p>
-        `).join('')}
+                    ${p.clues.map(c => c.text).join('<br>')}
+                </p>
+            `;
+        }).join('')}
     `;
 
+    $('confirm').disabled =
+        !active ||
+        active in s.placed ||
+        candidates(g, s, active).length !== 1;
+
+    $('exclude').classList.toggle('active', exclude);
+    
     $('confirm').disabled =
         !active ||
         active in s.placed ||
